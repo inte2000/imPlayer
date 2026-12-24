@@ -61,22 +61,26 @@ TEST_CASE("Sndfile encoder plugin exports metadata and format dependent paramete
     PluginEncodingFormatsDefine formats{};
     formats.size = sizeof(formats);
     REQUIRE(plugin.Get<decltype(&Plug_GetEncodingFormatsDefine)>("Plug_GetEncodingFormatsDefine")(&formats) == 0);
-    REQUIRE(formats.fmtDef.size() > 20);
-    REQUIRE(registration.format_count == formats.fmtDef.size());
-    for (std::size_t i = 0; i < formats.fmtDef.size(); ++i) {
+    REQUIRE(formats.count > 20);
+    REQUIRE(registration.format_count == formats.count);
+    for (std::size_t i = 0; i < formats.count; ++i) {
         REQUIRE(registration.fmt_reg[i].id == formats.fmtDef[i].streamFmt);
         REQUIRE(std::string(registration.fmt_reg[i].ext_list) == formats.fmtDef[i].extname);
     }
-    PluginEncodingParamtersDefine parameters{};
-    parameters.size = sizeof(parameters);
+    auto parameters = std::make_unique<PluginEncodingParamtersDefine>();
+    parameters->size = sizeof(*parameters);
     const auto query = plugin.Get<decltype(&Plug_GetEncodingParamtersDefine)>("Plug_GetEncodingParamtersDefine");
-    REQUIRE(query(StreamFormatFlac, &parameters) == 0);
-    REQUIRE(HasEncoderParamterDefine(parameters.paramDef, EncoderParamName::CompressLevel));
-    REQUIRE(query(StreamFormatOgg, &parameters) == 0);
-    REQUIRE(HasEncoderParamterDefine(parameters.paramDef, EncoderParamName::Quality));
-    REQUIRE_FALSE(HasEncoderParamterDefine(parameters.paramDef, EncoderParamName::CompressLevel));
-    REQUIRE(query(StreamFormatUnknown, &parameters) < 0);
-    REQUIRE(parameters.paramDef.empty());
+    const auto definitions = [&] {
+        REQUIRE(parameters->count <= EncoderParamItemsLimit);
+        return std::vector<EncoderParamterDefine>(parameters->paramDef, parameters->paramDef + parameters->count);
+    };
+    REQUIRE(query(StreamFormatFlac, parameters.get()) == 0);
+    REQUIRE(HasEncoderParamterDefine(definitions(), EncoderParamName::CompressLevel));
+    REQUIRE(query(StreamFormatOgg, parameters.get()) == 0);
+    REQUIRE(HasEncoderParamterDefine(definitions(), EncoderParamName::Quality));
+    REQUIRE_FALSE(HasEncoderParamterDefine(definitions(), EncoderParamName::CompressLevel));
+    REQUIRE(query(StreamFormatUnknown, parameters.get()) < 0);
+    REQUIRE(parameters->count == 0);
 }
 
 TEST_CASE("Sndfile encoder plugin validates ABI parameters and bounds error messages", "[encoder][plugin]")
@@ -148,6 +152,14 @@ TEST_CASE("Sndfile encoder plugin owns context and finalizes actual PCM output",
     openParams.size = sizeof(openParams);
     openParams.streamFmt = StreamFormatWav;
     openParams.pStream = stream.get();
+    openParams.count = EncoderParamItemsLimit + 1;
+    REQUIRE(open(ctx.get(), &openParams) < 0);
+    openParams.count = 1;
+    openParams.params[0] = EncoderParamter(EncoderParamName::SampleRates, EncoderParamType::UnsignedInt, std::string("invalid"));
+    REQUIRE(open(ctx.get(), &openParams) < 0);
+    openParams.count = EncoderParamItemsLimit;
+    for (auto& parameter : openParams.params)
+        parameter = EncoderParamter(EncoderParamName::SampleRates, EncoderParamType::UnsignedInt, uint32_t(44100));
     openParams.mediaStreamIdx = 1;
     REQUIRE(open(ctx.get(), &openParams) < 0);
     openParams.mediaStreamIdx = 0;

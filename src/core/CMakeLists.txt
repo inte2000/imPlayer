@@ -1,5 +1,6 @@
 add_library(core STATIC
     source/AudioInfo.cpp
+    source/PcmDataBuf.cpp
     source/AudioCD.cpp
     source/StringEx.cpp
     source/ArchivePackage.cpp

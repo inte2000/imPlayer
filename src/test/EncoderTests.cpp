@@ -151,8 +151,8 @@ TEST_CASE("Wav encoder static metadata", "[encoder]")
     const auto fmts = CWavEncoder::GetFormatDefine();
     REQUIRE(fmts.size() == 1);
     REQUIRE(fmts[0].streamFmt == StreamFormatWav);
-    REQUIRE(fmts[0].desc == "MS-Wave format");
-    REQUIRE(fmts[0].extname == ".wav");
+    REQUIRE(std::string(fmts[0].desc) == "MS-Wave format");
+    REQUIRE(std::string(fmts[0].extname) == ".wav");
 }
 
 TEST_CASE("EncoderFactory provides wav encoder item", "[encoder]")

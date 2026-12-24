@@ -1,0 +1,16 @@
+在 core 项目中增加一个 CPcmDataBuf 类，CPcmDataBuf 内部有一个 std::unique_ptr<uint8[]> m_data 的成员，存放 PCM 音频数据，有一个 AudioFormat m_pcmFmt 类型成员指示m_data中的音频数据的格式，还有一个 uin32_t m_frames 类型成员指示m_data中音频数据帧数。出于数据访问效率考虑，允许通过 uint8_t *DataBuf() const 成员函数直接访问内部数据指针。CPcmDataBuf 中还有一个引用计数 uint32_t m_refCount。
+
+
+具体要求如下：
+
+CPcmDataBuf不支持直接构造，只能通过 core 中的函数创建和销毁：
+
+CPcmDataBuf* CreatePcmDataBuf(const AudioFormat& fmt, uint32_t frames); //新建 CPcmDataBuf，并将 m_refCount 设置为 1
+void DestroyPcmDataBuf(CPcmDataBuf &*bufObj); //m_refCount 减一，如果减为 0，则 销毁对象
+uint32_t ReferencePcmDataBuf(CPcmDataBuf *bufObj); //增加 m_refCount 计数
+
+CPcmDataBuf 不支持拷贝，也不支持移动。
+
+
+/***********************************************************/
+

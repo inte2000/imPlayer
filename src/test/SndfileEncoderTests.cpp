@@ -70,7 +70,7 @@ TEST_CASE("Sndfile formats default to stereo and respect container channel limit
     std::vector<uint32_t> ids;
     for (const auto& format : formats) {
         INFO(format.desc);
-        REQUIRE_FALSE(format.extname.empty());
+        REQUIRE(format.extname[0] != '\0');
         REQUIRE(std::find(ids.begin(), ids.end(), format.streamFmt) == ids.end());
         ids.push_back(format.streamFmt);
         auto stream = MakeMemoryBufStream(65536, false);
@@ -260,8 +260,9 @@ TEST_CASE("Sndfile native subtype selection reaches codecs outside AudioDataForm
         return definition.GetName() == EncoderParamName::SndfileSubtype;
     });
     REQUIRE(found != definitions.end());
-    REQUIRE(std::find(found->GetOptionValues().begin(), found->GetOptionValues().end(),
-        EncoderParamterDefine::ValueType(static_cast<uint32_t>(subtype))) != found->GetOptionValues().end());
+    const auto options = found->GetOptionValues();
+    REQUIRE(std::find(options.begin(), options.end(),
+        EncoderParamterDefine::ValueType(static_cast<uint32_t>(subtype))) != options.end());
     auto params = Parameters(AudioDataFormat::PCM_S16, 16);
     FindEncoderParamter(params, EncoderParamName::SampleRates)->SetUnsignedInt(8000);
     params.emplace_back(EncoderParamName::SndfileSubtype, EncoderParamType::UnsignedInt, static_cast<uint32_t>(subtype));

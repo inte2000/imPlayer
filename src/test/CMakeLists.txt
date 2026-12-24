@@ -8,6 +8,7 @@ find_package(SndFile CONFIG REQUIRED)
 add_executable(imPlayerTests
     main.cpp
     CoreTests.cpp
+    PcmDataBufTests.cpp
     ConsoleOutputTests.cpp
     ConversionProgressTests.cpp
     CDSectorsStreamTests.cpp
@@ -30,6 +31,7 @@ add_executable(imPlayerTests
     PluginConfigTests.cpp
     WavParserTests.cpp
     EncoderTests.cpp
+    EncoderAbiTests.cpp
     EncoderPluginTests.cpp
     PluginEncoderTests.cpp
     SndfileEncoderTests.cpp
