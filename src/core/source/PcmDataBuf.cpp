@@ -29,9 +29,10 @@ void DestroyPcmDataBuf(CPcmDataBuf*& bufObj)
         return;
     }
 
-    if (--bufObj->m_refCount == 0) {
-        delete bufObj;
-		bufObj = nullptr;
+    auto* buffer = bufObj;
+    bufObj = nullptr;
+    if (--buffer->m_refCount == 0) {
+        delete buffer;
     }
 }
 

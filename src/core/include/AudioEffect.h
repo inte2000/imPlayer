@@ -13,7 +13,7 @@ struct AudioEffect
     virtual bool Init(const AudioFormat& inFmt, AudioFormat& outFmt) = 0;
 
     // inBuf 为借用引用；仅在 bFlush 为 true 时可以为空。outBuf 进入时为空。
-    // 成功时可返回 nullptr（暂无输出）、原输入（不增加引用）或转移一个新引用。
+    // 成功时可返回 nullptr（暂无输出），否则转移一个引用；返回原输入时也须增加引用。
     // 返回 false 或抛出异常时，必须保持 outBuf 为空。
     virtual bool Process(CPcmDataBuf* inBuf, CPcmDataBuf*& outBuf, bool bFlush) = 0;
 

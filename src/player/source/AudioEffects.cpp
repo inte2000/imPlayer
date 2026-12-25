@@ -133,9 +133,7 @@ bool CAudioEffects::ProcessChain(CPcmDataBuf* inBuf, CPcmDataBuf*& outBuf, bool 
         }
         CPcmDataBuf* next = nullptr;
         const bool ok = entry.effect->Process(current.get(), next, bFlush);
-        if (next != current.get()) {
-            current.reset(next);
-        }
+        current.reset(next);
         if (!ok || (current && !IsSameAudioFormat(&current->PcmFormat(), &entry.outFmt))) {
             return false;
         }

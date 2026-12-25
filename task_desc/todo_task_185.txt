@@ -1,0 +1,25 @@
+使用 ffmpeg 库中的 libswresample 实现一个 CResampleEffect：
+
+class CResampleEffect : public AudioEffect
+{
+    void SetOutFormat(const AudioFormat& outFmt); //强制要求使用 outFmt 作为 Process 的输出格式
+    bool Init(const AudioFormat& inFmt, AudioFormat& outFmt); //outFmt 就是 SetOutFormat 函数指定的格式
+
+}
+
+要求：
+1、CResampleEffect::Init 函数根据 inFmt 和 outFmt 的采样率和声道数差异初始化 swr 转换器，声道映射暂时采用默认值
+2、CResampleEffect::Process(CPcmDataBuf *inBuf, CPcmDataBuf *&outBuf, bool bFlush) 当 bFlush 为 true 时，表示这是整个批次 PCM 数据的最后一批数据，此时要将所有已经处理的数据 flush 到 outBuf 中
+3、需要一个工厂函数创建 CResampleEffect
+
+
+/***********************************************************/
+
+会将 CResampleEffect 接入现有 AudioEffect 链。最终调用会把本次输入产生的帧和 libswresample 中延迟的帧合并返回；也会覆盖最后单独传入空缓冲区进行 flush 的用法。
++10 commands, 2 edits, 11 thoughts, 2 tools
+测试确认，libswresample 的默认滤波器对极短批次可能在常规 flush 后仍不返回任何帧。我会补上这个边界处理，并保证补齐滤波所需的样本不会延长输出时长。
++3 commands, 1 edit, 3 thoughts
+已实现 CResampleEffect，可通过 CreateResampleEffect() 创建并加入现有音频效果链。
+SetOutFormat() 指定目标 PCM 格式；Init() 按输入和目标格式配置 libswresample，使用默认声道映射。Process() 在 bFlush=true 时会将延迟帧与本次输出合并到同一个 outBuf，也支持传入空缓冲区单独执行 flush。
+MSVC Debug 构建通过，CTest 全部 158 项通过，包括 4 项新增重采样测试。
+

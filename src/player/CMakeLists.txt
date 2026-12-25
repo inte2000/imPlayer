@@ -29,6 +29,7 @@ add_library(iplayer_objects OBJECT
     equ/iir.c
     equ/iir_cfs.c
     equ/iir_fpu.c
+    source/ResampleEffect.cpp
     source/Music.cpp
     source/PlayList.cpp
     source/PlayListFile.cpp
