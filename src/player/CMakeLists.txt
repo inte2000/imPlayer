@@ -24,6 +24,7 @@ add_library(iplayer_objects OBJECT
     source/SystemFunc.cpp
     source/AudioTarget.cpp
     source/AudioSource.cpp
+    source/AudioEffects.cpp
     source/Music.cpp
     source/PlayList.cpp
     source/PlayListFile.cpp

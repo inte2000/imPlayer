@@ -1,0 +1,26 @@
+在 core 模块增加一个 AudioEffect 接口：
+
+struct AudioEffect
+{
+    virtual std::string GetName() = 0;
+    virtual bool Init(const AudioFormat& inFmt, AudioFormat& outFmt) = 0;
+    virtual bool Process(CPcmDataBuf *inBuf, CPcmDataBuf *& outBuf, bool bFlush) = 0;
+    virtual bool Release() = 0;
+}；
+
+在 player 模块增加一个 CAudioEffects 类，管理 AudioEffect 实体对象。CAudioEffects 应该有以下几个基本方法：
+
+bool AddEffect(AudioEffect *eff);
+AudioEffect *GetEffect(const std::string& name);
+const AudioEffect *GetEffect(const std::string& name) const;
+void RemoveEffect(const std::string& name);
+void RemoveAllEffects();
+void SetOutFormat(const AudioFormat& outFmt);
+bool Process(CPcmDataBuf *inBuf, CPcmDataBuf *&outBuf, bool bFlush);
+
+增加一个创建 CAudioEffects 的工厂函数：
+std::unique_ptr<CAudioEffects> CreateEffects();
+
+
+/***********************************************************/
+
