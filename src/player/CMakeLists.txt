@@ -25,6 +25,10 @@ add_library(iplayer_objects OBJECT
     source/AudioTarget.cpp
     source/AudioSource.cpp
     source/AudioEffects.cpp
+    source/EqualizerEffect.cpp
+    equ/iir.c
+    equ/iir_cfs.c
+    equ/iir_fpu.c
     source/Music.cpp
     source/PlayList.cpp
     source/PlayListFile.cpp
@@ -48,7 +52,7 @@ target_include_directories(iplayer_objects PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${THIRDLIB_ROOT}/dr_libs/include"
 )
-target_include_directories(iplayer_objects PRIVATE ${FFMPEG_INCLUDE_DIRS})
+target_include_directories(iplayer_objects PRIVATE equ ${FFMPEG_INCLUDE_DIRS})
 target_link_directories(iplayer_objects PUBLIC ${FFMPEG_LIBRARY_DIRS})
 target_link_libraries(iplayer_objects PUBLIC
     core

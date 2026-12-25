@@ -1,0 +1,19 @@
+src\player\equ 目录下是一个均衡器的源代码，请使用这些代码实现一个 CEqualizerEffect：
+
+class CEqualizerEffect : public AudioEffect
+{
+    
+}
+
+要求：
+1、CEqualizerEffect 默认只支持 float32 格式的 PCM 音频
+2、CEqualizerEffect::Init 如果 inFmt 不是float32 格式的 PCM 音频就返回错误，其 outFmt 和 inFmt 一样返回就可以了
+3、CEqualizerEffect::Process(CPcmDataBuf *inBuf, CPcmDataBuf &*outBuf, bool bFlush) 可以通过 inBuf.DataBuf() 获取buf地址进行原位处理，如果采用原位处理，outBuf 可以就是 inBuf，但是需要用 ReferencePcmDataBuf 为其增加计数
+4、需要一个工厂函数创建 CEqualizerEffect
+
+
+
+/***********************************************************/
+
+已读取 todo_task.txt。现有的 CEqualizerEffect 已使用 src/player/equ 的 IIR 代码，满足清单要求：Init 仅接受交错 Float32 PCM，成功时保持输出格式与输入一致；Process 原位处理，并在返回输入缓冲区前通过 ReferencePcmDataBuf 增加引用计数；可通过 CreateEqualizerEffect() 创建实例。无需修改源码。
+MSVC Debug 构建通过，CTest 全部 154 项通过，其中包括 3 项均衡器测试。
